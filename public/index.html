@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChatGPT Checkout Generator v2.0</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --surface2: #1a1a24;
+      --border: #2a2a3a;
+      --accent: #00e5a0;
+      --accent2: #7c5cfc;
+      --accent3: #ff6b35;
+      --text: #e8e8f0;
+      --text-muted: #6a6a80;
+      --success: #00e5a0;
+      --error: #ff4757;
+      --warning: #ffa502;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Animated background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 600px 400px at 10% 20%, rgba(0,229,160,0.06) 0%, transparent 70%),
+        radial-gradient(ellipse 500px 400px at 90% 80%, rgba(124,92,252,0.07) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 80px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Header ── */
+    header {
+      text-align: center;
+      padding: 48px 0 40px;
+    }
+
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0,229,160,0.1);
+      border: 1px solid rgba(0,229,160,0.3);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-size: 12px;
+      color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 0.08em;
+      margin-bottom: 20px;
+    }
+
+    .logo-badge span { width: 7px; height: 7px; background: var(--accent); border-radius: 50%; animation: pulse 2s infinite; }
+
+    h1 {
+      font-size: clamp(28px, 5vw, 46px);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    h1 .highlight { color: var(--accent); }
+    h1 .highlight2 { color: var(--accent2); }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 15px;
+      font-weight: 400;
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 16px;
+      transition: border-color 0.2s;
+    }
+
+    .card:hover { border-color: #3a3a50; }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* ── Textarea ── */
+    textarea {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      padding: 14px;
+      resize: vertical;
+      min-height: 120px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0,229,160,0.1);
+    }
+
+    textarea::placeholder { color: var(--text-muted); }
+
+    /* ── Mode Tabs ── */
+    .mode-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text-muted);
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .tab-btn.active {
+      background: rgba(0,229,160,0.12);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ── Input row ── */
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 540px) { .input-row { grid-template-columns: 1fr; } }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    input[type="text"], select {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      width: 100%;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent2);
+      box-shadow: 0 0 0 3px rgba(124,92,252,0.1);
+    }
+
+    select option { background: #1a1a24; }
+
+    /* ── Buttons ── */
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .btn {
+      padding: 12px 22px;
+      border-radius: 8px;
+      border: none;
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #000;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .btn-primary:hover { background: #00fdb3; transform: translateY(-1px); box-shadow: 0 6px 24px rgba(0,229,160,0.3); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .btn-secondary {
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover { border-color: var(--accent2); color: var(--accent2); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      padding: 8px 14px;
+    }
+
+    .btn-ghost:hover { color: var(--text); border-color: #4a4a60; }
+
+    /* ── Proxy section ── */
+    #proxy-section {
+      display: none;
+      margin-top: 12px;
+    }
+
+    #proxy-section.show { display: block; }
+
+    /* ── IP Check bar ── */
+    .ip-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-top: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .ip-bar .ip-flag { font-size: 18px; }
+    .ip-bar .ip-info { flex: 1; }
+    .ip-bar .ip-val { color: var(--text); font-weight: 500; }
+
+    /* ── Results ── */
+    #results-section { display: none; }
+    #results-section.show { display: block; }
+
+    .result-url {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(0,229,160,0.08);
+      border: 1px solid rgba(0,229,160,0.3);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 10px;
+      animation: slideIn 0.3s ease;
+    }
+
+    .result-url .url-text {
+      flex: 1;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--accent);
+      word-break: break-all;
+      line-height: 1.5;
+    }
+
+    .btn-open {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-family: 'Syne', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s;
+    }
+
+    .btn-open:hover { background: #00fdb3; }
+
+    /* ── Account Info ── */
+    .account-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    .account-item {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .account-item .key {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+
+    .account-item .val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--text);
+      font-weight: 500;
+      word-break: break-all;
+    }
+
+    .val.plan-free { color: var(--text-muted); }
+    .val.plan-plus { color: var(--accent); }
+    .val.plan-pro { color: var(--accent2); }
+
+    /* ── Promo badge ── */
+    .promo-eligible {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0,229,160,0.12);
+      border: 1px solid rgba(0,229,160,0.4);
+      color: var(--accent);
+      border-radius: 100px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 12px;
+    }
+
+    .promo-not-eligible {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,71,87,0.1);
+      border: 1px solid rgba(255,71,87,0.3);
+      color: var(--error);
+      border-radius: 100px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 12px;
+    }
+
+    /* ── Log / raw JSON ── */
+    .log-box {
+      background: #0d0d15;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #8888aa;
+      max-height: 260px;
+      overflow-y: auto;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-all;
+      margin-top: 12px;
+    }
+
+    .log-box::-webkit-scrollbar { width: 4px; }
+    .log-box::-webkit-scrollbar-track { background: transparent; }
+    .log-box::-webkit-scrollbar-thumb { background: #3a3a50; border-radius: 4px; }
+
+    /* ── Status chips ── */
+    .status-ok { color: var(--success); }
+    .status-err { color: var(--error); }
+    .status-warn { color: var(--warning); }
+
+    /* ── Spinner ── */
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid rgba(0,0,0,0.3);
+      border-top-color: #000;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+
+    .spinner-light {
+      border: 2px solid rgba(255,255,255,0.2);
+      border-top-color: var(--accent);
+    }
+
+    /* ── Divider ── */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 20px 0;
+    }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed;
+      bottom: 28px;
+      right: 24px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 9999;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.25s;
+      pointer-events: none;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── Step guide ── */
+    .steps {
+      counter-reset: step;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .step-num {
+      counter-increment: step;
+      content: counter(step);
+      min-width: 24px; height: 24px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .step a {
+      color: var(--accent2);
+      text-decoration: none;
+    }
+
+    .step a:hover { text-decoration: underline; }
+    .step code {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--accent);
+    }
+
+    /* ── Animations ── */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.4; } }
+    @keyframes slideIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+
+    .fade-in { animation: fadeIn 0.4s ease; }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 32px 0 0;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    footer a { color: var(--accent2); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Header -->
+  <header>
+    <div class="logo-badge"><span></span> v2.0 — EXPERIMENTAL TOOL</div>
+    <h1>ChatGPT <span class="highlight">Checkout</span><br><span class="highlight2">Generator</span></h1>
+    <p class="subtitle">Generate link checkout ChatGPT Plus/Pro Free Trial dengan proxy support</p>
+  </header>
+
+  <!-- How to use -->
+  <div class="card">
+    <div class="card-title"><span class="dot"></span> Cara Mendapatkan Session Token</div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div>Login ke akun ChatGPT kamu di <a href="https://chatgpt.com" target="_blank">chatgpt.com</a></div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div>Buka tab baru, kunjungi URL: <code>https://chatgpt.com/api/auth/session</code></div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div>Akan muncul teks JSON panjang. Blok semua (<code>Ctrl+A</code>), lalu copy (<code>Ctrl+C</code>)</div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div>Paste ke textarea di bawah, lalu klik Generate</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Session input -->
+  <div class="card">
+    <div class="card-title"><span class="dot"></span> Session Data</div>
+    <textarea id="sessionInput" rows="5" placeholder='Paste JSON session di sini...&#10;&#10;Contoh: {"user":{"id":"user-xxx","name":"..."},"accessToken":"eyJhb..."}'></textarea>
+    <div class="btn-row" style="margin-top:10px; flex-wrap:wrap; gap:8px;">
+      <button class="btn btn-secondary" onclick="checkAccount()">👤 Cek Akun</button>
+      <button class="btn btn-secondary" onclick="checkPromo()">🏷️ Cek Promo</button>
+      <button class="btn btn-ghost" onclick="clearAll()">✕ Clear</button>
+    </div>
+  </div>
+
+  <!-- Account info result -->
+  <div id="account-card" class="card fade-in" style="display:none;">
+    <div class="card-title"><span class="dot"></span> Info Akun</div>
+    <div id="account-info"></div>
+  </div>
+
+  <!-- Generate section -->
+  <div class="card">
+    <div class="card-title"><span class="dot"></span> Mode Generate</div>
+
+    <div class="mode-tabs">
+      <button class="tab-btn active" id="tab-auto" onclick="setMode('auto')">⚡ Auto (Recommended)</button>
+      <button class="tab-btn" id="tab-manual" onclick="setMode('manual')">🔧 Manual Proxy</button>
+    </div>
+
+    <div id="mode-auto-desc" style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">
+      Menggunakan external API (Vercel — region Jepang) untuk bypass geo-restriction secara otomatis. Tidak perlu proxy.
+    </div>
+
+    <div id="mode-manual-desc" style="font-size:13px; color:var(--text-muted); margin-bottom:12px; display:none;">
+      Generate langsung dari lokal menggunakan HTTP/SOCKS5 proxy Anda. Pastikan proxy memiliki IP Jepang atau US.
+    </div>
+
+    <div id="proxy-section">
+      <div class="input-row">
+        <div class="input-group">
+          <label>Proxy URL</label>
+          <input type="text" id="proxyInput" placeholder="socks5://user:pass@host:port atau http://..." />
+        </div>
+        <div class="input-group">
+          <label>Plan Type</label>
+          <select id="planType">
+            <option value="plus">Plus ($20/mo)</option>
+            <option value="pro">Pro ($200/mo)</option>
+          </select>
+        </div>
+      </div>
+      <div class="input-group" style="margin-bottom:4px;">
+        <label>Country (untuk mode auto)</label>
+        <select id="countrySelect">
+          <option value="ID">🇮🇩 Indonesia (ID)</option>
+          <option value="JP">🇯🇵 Japan (JP)</option>
+          <option value="US">🇺🇸 United States (US)</option>
+          <option value="SG">🇸🇬 Singapore (SG)</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="auto-country" style="margin-bottom:4px;">
+      <div class="input-row">
+        <div class="input-group">
+          <label>Country</label>
+          <select id="autoCountry">
+            <option value="ID">🇮🇩 Indonesia (ID)</option>
+            <option value="JP">🇯🇵 Japan (JP)</option>
+            <option value="US">🇺🇸 United States (US)</option>
+            <option value="SG">🇸🇬 Singapore (SG)</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>Plan</label>
+          <select id="autoPlanType">
+            <option value="plus">Plus ($20/mo)</option>
+            <option value="pro">Pro ($200/mo)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- IP Check (manual mode) -->
+    <div id="ip-check-section" style="display:none;">
+      <button class="btn btn-ghost" onclick="checkIp()" style="margin-bottom:8px;">🌐 Cek IP Proxy</button>
+      <div id="ip-result"></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" id="generateBtn" onclick="generate()">
+        <span id="generate-icon">🚀</span>
+        <span id="generate-text">Generate Checkout Link</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div id="results-section" class="card fade-in">
+    <div class="card-title"><span class="dot"></span> Checkout Link</div>
+    <div id="results-content"></div>
+    <div id="raw-log-section" style="display:none;">
+      <div class="divider"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+        <span style="font-size:12px; color:var(--text-muted);">Raw Response</span>
+        <button class="btn btn-ghost" onclick="toggleLog()">Toggle Log</button>
+      </div>
+      <div id="raw-log" class="log-box" style="display:none;"></div>
+    </div>
+  </div>
+
+  <footer>
+    <p>⚠️ Untuk tujuan edukasi dan eksperimental. Gunakan dengan bijak.</p>
+    <p style="margin-top:6px;"><a href="https://github.com/gede-cahya/chatgpt-checkout" target="_blank">github.com/gede-cahya/chatgpt-checkout</a></p>
+  </footer>
+
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+  let currentMode = 'auto';
+
+  function setMode(mode) {
+    currentMode = mode;
+    document.getElementById('tab-auto').classList.toggle('active', mode === 'auto');
+    document.getElementById('tab-manual').classList.toggle('active', mode === 'manual');
+    document.getElementById('mode-auto-desc').style.display = mode === 'auto' ? 'block' : 'none';
+    document.getElementById('mode-manual-desc').style.display = mode === 'manual' ? 'block' : 'none';
+    document.getElementById('proxy-section').classList.toggle('show', mode === 'manual');
+    document.getElementById('auto-country').style.display = mode === 'auto' ? 'block' : 'none';
+    document.getElementById('ip-check-section').style.display = mode === 'manual' ? 'block' : 'none';
+  }
+
+  function toggleLog() {
+    const el = document.getElementById('raw-log');
+    el.style.display = el.style.display === 'none' ? 'block' : 'none';
+  }
+
+  function showToast(msg, type = 'info') {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.borderColor = type === 'success' ? 'rgba(0,229,160,0.4)' : type === 'error' ? 'rgba(255,71,87,0.4)' : 'var(--border)';
+    el.style.color = type === 'success' ? 'var(--success)' : type === 'error' ? 'var(--error)' : 'var(--text)';
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 3000);
+  }
+
+  function parseSession() {
+    const raw = document.getElementById('sessionInput').value.trim();
+    if (!raw) { showToast('Session kosong!', 'error'); return null; }
+    try {
+      const parsed = JSON.parse(raw);
+      const token = parsed.accessToken;
+      if (!token) { showToast('accessToken tidak ditemukan dalam JSON!', 'error'); return null; }
+      return { token, raw: parsed };
+    } catch {
+      // maybe it's just the token itself
+      if (raw.startsWith('eyJ')) return { token: raw, raw: null };
+      showToast('JSON tidak valid!', 'error');
+      return null;
+    }
+  }
+
+  async function checkAccount() {
+    const s = parseSession();
+    if (!s) return;
+    const btn = event.target;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner spinner-light"></span> Checking...';
+    try {
+      const res = await fetch('/api/account', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ accessToken: s.token, proxyUrl: currentMode === 'manual' ? document.getElementById('proxyInput').value : null })
+      });
+      const json = await res.json();
+      const card = document.getElementById('account-card');
+      const info = document.getElementById('account-info');
+      card.style.display = 'block';
+
+      if (json.error) {
+        info.innerHTML = `<span class="status-err">Error: ${json.error}</span>`;
+        return;
+      }
+
+      const d = json.data || {};
+      const accounts = d.accounts?.default || {};
+      const acct = accounts?.account || {};
+      const email = d.email || acct?.name || (s.raw?.user?.email) || '—';
+      const name = s.raw?.user?.name || '—';
+      const plan = acct?.plan_type || accounts?.subscription?.plan_type || 'free';
+      const phone = acct?.phone_verified ? '✅ Verified' : '❌ Not verified';
+      const planClass = plan === 'plus' ? 'plan-plus' : plan === 'pro' ? 'plan-pro' : 'plan-free';
+
+      info.innerHTML = `
+        <div class="account-grid">
+          <div class="account-item"><div class="key">Name</div><div class="val">${escHtml(name)}</div></div>
+          <div class="account-item"><div class="key">Email</div><div class="val">${escHtml(email)}</div></div>
+          <div class="account-item"><div class="key">Plan</div><div class="val ${planClass}">${plan.toUpperCase()}</div></div>
+          <div class="account-item"><div class="key">Phone</div><div class="val">${phone}</div></div>
+        </div>
+        <div class="log-box" style="margin-top:12px; display:none;" id="acct-raw">${escHtml(JSON.stringify(json, null, 2))}</div>
+        <button class="btn btn-ghost" style="margin-top:8px;" onclick="document.getElementById('acct-raw').style.display=document.getElementById('acct-raw').style.display==='none'?'block':'none'">Raw JSON</button>
+      `;
+      showToast('Akun berhasil dicek!', 'success');
+    } catch(e) {
+      showToast('Error: ' + e.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '👤 Cek Akun';
+    }
+  }
+
+  async function checkPromo() {
+    const s = parseSession();
+    if (!s) return;
+    const btn = event.target;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner spinner-light"></span> Checking...';
+    try {
+      const res = await fetch('/api/promo-check', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ accessToken: s.token, proxyUrl: currentMode === 'manual' ? document.getElementById('proxyInput').value : null })
+      });
+      const json = await res.json();
+      const card = document.getElementById('account-card');
+      const info = document.getElementById('account-info');
+      card.style.display = 'block';
+
+      const eligible = json.promoEligible;
+      const badge = eligible
+        ? `<div class="promo-eligible">🎉 ELIGIBLE — 1 Bulan Gratis!</div>`
+        : `<div class="promo-not-eligible">❌ Tidak eligible promo</div>`;
+
+      info.innerHTML = badge + `
+        <div class="log-box" style="margin-top:12px;">${escHtml(JSON.stringify(json, null, 2))}</div>
+      `;
+      showToast(eligible ? 'Akun eligible promo! 🎉' : 'Akun tidak eligible promo', eligible ? 'success' : 'error');
+    } catch(e) {
+      showToast('Error: ' + e.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '🏷️ Cek Promo';
+    }
+  }
+
+  async function checkIp() {
+    const proxyUrl = document.getElementById('proxyInput').value.trim();
+    const resultEl = document.getElementById('ip-result');
+    resultEl.innerHTML = '<div class="ip-bar"><span class="spinner spinner-light"></span> <span>Mengecek IP...</span></div>';
+    try {
+      const res = await fetch('/api/check-ip', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ proxyUrl: proxyUrl || null })
+      });
+      const json = await res.json();
+      const flagMap = { JP:'🇯🇵', US:'🇺🇸', ID:'🇮🇩', SG:'🇸🇬', GB:'🇬🇧', DE:'🇩🇪', NL:'🇳🇱', AU:'🇦🇺' };
+      const flag = flagMap[json.country_code] || '🌐';
+      resultEl.innerHTML = `
+        <div class="ip-bar">
+          <span class="ip-flag">${flag}</span>
+          <span class="ip-info">
+            <span class="ip-val">${json.ip}</span> — ${json.city}, ${json.country}
+          </span>
+          <span class="${json.country_code === 'JP' || json.country_code === 'US' ? 'status-ok' : 'status-warn'}">
+            ${json.country_code === 'JP' || json.country_code === 'US' ? '✅ OK' : '⚠️ Might fail'}
+          </span>
+        </div>
+      `;
+    } catch(e) {
+      resultEl.innerHTML = `<div class="ip-bar status-err">❌ Error: ${e.message}</div>`;
+    }
+  }
+
+  async function generate() {
+    const s = parseSession();
+    if (!s) return;
+
+    const btn = document.getElementById('generateBtn');
+    const icon = document.getElementById('generate-icon');
+    const text = document.getElementById('generate-text');
+    btn.disabled = true;
+    icon.innerHTML = '<span class="spinner"></span>';
+    text.textContent = 'Generating...';
+
+    const resultsSection = document.getElementById('results-section');
+    const resultsContent = document.getElementById('results-content');
+    const rawLogSection = document.getElementById('raw-log-section');
+    const rawLog = document.getElementById('raw-log');
+    resultsSection.classList.add('show');
+    resultsContent.innerHTML = '<div style="color:var(--text-muted); font-size:13px;">Memproses request...</div>';
+
+    try {
+      let json;
+
+      if (currentMode === 'auto') {
+        // External API mode
+        const country = document.getElementById('autoCountry').value;
+        const res = await fetch('/api/generate-external', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ session: s.token, country })
+        });
+        json = await res.json();
+        rawLog.textContent = JSON.stringify(json, null, 2);
+        rawLogSection.style.display = 'block';
+
+        const urls = extractUrls(json);
+        renderUrls(urls, resultsContent, json);
+      } else {
+        // Manual proxy mode
+        const proxyUrl = document.getElementById('proxyInput').value.trim() || null;
+        const planType = document.getElementById('planType').value;
+        const res = await fetch('/api/checkout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ accessToken: s.token, planType, proxyUrl })
+        });
+        json = await res.json();
+        rawLog.textContent = JSON.stringify(json, null, 2);
+        rawLogSection.style.display = 'block';
+
+        const results = json.results || [];
+        const urls = [];
+        for (const r of results) {
+          const found = extractUrlsFromObj(r.data);
+          urls.push(...found);
+        }
+        renderUrls(urls, resultsContent, json);
+      }
+
+    } catch(e) {
+      resultsContent.innerHTML = `<div class="status-err" style="font-family:'JetBrains Mono',monospace; font-size:13px;">❌ Error: ${e.message}</div>`;
+      showToast('Error: ' + e.message, 'error');
+    } finally {
+      btn.disabled = false;
+      icon.textContent = '🚀';
+      text.textContent = 'Generate Checkout Link';
+    }
+  }
+
+  function extractUrls(obj) {
+    const urls = [];
+    const str = JSON.stringify(obj);
+    const matches = str.match(/https:\/\/[^"\\]+stripe[^"\\]+|https:\/\/chatgpt\.com\/[^"\\]*checkout[^"\\]*/g);
+    if (matches) urls.push(...matches.map(u => u.replace(/\\+$/, '')));
+    if (obj.url) urls.push(obj.url);
+    if (obj.checkout_url) urls.push(obj.checkout_url);
+    if (obj.redirect_url) urls.push(obj.redirect_url);
+    return [...new Set(urls)];
+  }
+
+  function extractUrlsFromObj(obj) {
+    if (!obj) return [];
+    const candidates = ['url', 'checkout_url', 'redirect_url', 'payment_url', 'link', 'session_url'];
+    const urls = [];
+    for (const key of candidates) {
+      if (obj[key] && typeof obj[key] === 'string' && obj[key].startsWith('http')) {
+        urls.push(obj[key]);
+      }
+    }
+    // Deep search
+    const str = JSON.stringify(obj);
+    const matches = str.match(/https:\/\/checkout\.stripe\.com[^"\\]*/g);
+    if (matches) urls.push(...matches);
+    return [...new Set(urls)];
+  }
+
+  function renderUrls(urls, container, rawData) {
+    if (!urls.length) {
+      container.innerHTML = `
+        <div style="color:var(--warning); font-size:13px; padding:8px 0;">
+          ⚠️ Tidak ada checkout URL yang ditemukan.<br>
+          <span style="color:var(--text-muted); font-size:12px; margin-top:6px; display:block;">
+            Akun mungkin sudah pernah subscribe, tidak eligible, atau butuh proxy region JP/US.
+          </span>
+        </div>
+      `;
+      showToast('Tidak ada URL ditemukan', 'error');
+      return;
+    }
+
+    container.innerHTML = urls.map(url => `
+      <div class="result-url">
+        <div class="url-text">${escHtml(url)}</div>
+        <button class="btn-open" onclick="window.open('${escAttr(url)}', '_blank')">Open ↗</button>
+        <button class="btn-open" style="background:var(--surface2);color:var(--text);margin-left:4px;" onclick="copyUrl('${escAttr(url)}')">Copy</button>
+      </div>
+    `).join('');
+
+    showToast(`${urls.length} link ditemukan! 🎉`, 'success');
+  }
+
+  function copyUrl(url) {
+    navigator.clipboard.writeText(url).then(() => showToast('URL disalin!', 'success'));
+  }
+
+  function clearAll() {
+    document.getElementById('sessionInput').value = '';
+    document.getElementById('account-card').style.display = 'none';
+    document.getElementById('results-section').classList.remove('show');
+    document.getElementById('results-content').innerHTML = '';
+    document.getElementById('ip-result').innerHTML = '';
+    showToast('Cleared!');
+  }
+
+  function escHtml(str) {
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function escAttr(str) {
+    return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+  }
+</script>
+</body>
+</html>
